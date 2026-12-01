@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using Test_Taste_Console_Application.Domain.DataTransferObjects;
 
 namespace Test_Taste_Console_Application.Domain.Objects
@@ -9,6 +10,8 @@ namespace Test_Taste_Console_Application.Domain.Objects
         public float MassValue { get; set; }
         public float MassExponent { get; set; }
 
+        public int? AverageTemperature { get; set; }
+
         public double? Gravity { get; set; }
 
         public Moon(MoonDto moonDto)
@@ -18,8 +21,12 @@ namespace Test_Taste_Console_Application.Domain.Objects
             MassExponent = moonDto.MassExponent;
 
             Gravity = moonDto.Gravity > 0
-                ? moonDto.Gravity
-                : null;
+                                ? moonDto.Gravity
+                                : null;
+
+            AverageTemperature = moonDto.AverageTemperature > 0
+                                    ? moonDto.AverageTemperature
+                                    : null;
         }
     }
 }

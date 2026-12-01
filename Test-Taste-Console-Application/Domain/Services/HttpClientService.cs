@@ -14,12 +14,6 @@ namespace Test_Taste_Console_Application.Domain.Services
 
         public HttpClientService(HttpClient client)
         {
-            //The HTTP client is configured in the constructor.
-            //Client = client;
-            //Client.BaseAddress = new Uri(UriPath.BaseUri);
-            //Client.DefaultRequestHeaders.Accept.Add(new
-            //    MediaTypeWithQualityHeaderValue(HttpClientSettings.JsonType));
-
             Client = client;
 
             var apiKey = Environment.GetEnvironmentVariable("SOLAR_SYSTEM_API_KEY");

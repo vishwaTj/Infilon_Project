@@ -56,6 +56,11 @@ namespace Test_Taste_Console_Application.Domain.Services
                 {
                     var newMoonsCollection = new ConcurrentBag<MoonDto>();
 
+                    // Each moon requires an independent API request. Fetching moon details
+                    // sequentially can significantly increase execution time for planets
+                    // with many moons. Parallel execution reduces the overall waiting time,
+                    // while limiting concurrency to 10 to avoid overwhelming the external API.
+
                     Parallel.ForEach(
                         planet.Moons,
                         new ParallelOptions
@@ -70,8 +75,12 @@ namespace Test_Taste_Console_Application.Domain.Services
 
                             if (!moonResponse.IsSuccessStatusCode)
                             {
-                                Logger.Instance.Warn(
-                                    $"Failed to fetch moon: {moon.Id}");
+                                var message = $"Failed to fetch moon: {moon.Id}. " +
+                                              $"HTTP status: {moonResponse.StatusCode}";
+
+                                Logger.Instance.Warn(message);
+                                Console.WriteLine(message);
+
                                 return;
                             }
 

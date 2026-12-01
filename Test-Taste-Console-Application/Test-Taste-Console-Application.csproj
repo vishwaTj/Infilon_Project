@@ -21,7 +21,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="FileOutput\" />
+      <Folder Include="Domain\FileOutPut\" />
       <Folder Include="Domain\Objects\" />
     </ItemGroup>
 </Project>

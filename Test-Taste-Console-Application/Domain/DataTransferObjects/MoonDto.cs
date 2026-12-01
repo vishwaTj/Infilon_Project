@@ -19,6 +19,9 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects
             set => Id = value;
         }
 
+        [JsonProperty("avgTemp")]
+        public int? AverageTemperature { get; set; }
+
         [JsonProperty("gravity")]
         public double? Gravity { get; set; }
 

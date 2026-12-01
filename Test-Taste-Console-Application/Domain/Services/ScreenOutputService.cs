@@ -192,5 +192,45 @@ namespace Test_Taste_Console_Application.Domain.Services
                 --------------------+--------------------------------------------------
             */
         }
+
+        public void OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole()
+        {
+            var planets = _planetService.GetAllPlanets()
+                .Where(p => p.HasMoons())
+                .ToArray();
+
+            if (!planets.Any())
+            {
+                Console.WriteLine(OutputString.NoPlanetsFound);
+                return;
+            }
+
+            var columnSizes = new[] { 20, 35 };
+
+            var columnLabels = new[]
+            {
+                OutputString.PlanetId,
+                OutputString.PlanetMoonAverageTemperatures
+            };
+
+            Console.WriteLine("Writing average moon temperature data...");
+
+            ConsoleWriter.CreateHeader(columnLabels, columnSizes);
+
+            foreach (var planet in planets)
+            {
+                ConsoleWriter.CreateText(
+                    new[]
+                    {
+                planet.Id,
+                planet.AverageMoonTemperature?.ToString("F2")
+                    ?? "N/A"
+                    },
+                    columnSizes);
+            }
+
+            ConsoleWriter.CreateLine(columnSizes);
+            ConsoleWriter.CreateEmptyLines(2);
+        }
     }
 }

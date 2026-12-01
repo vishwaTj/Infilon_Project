@@ -22,6 +22,16 @@ namespace Test_Taste_Console_Application.Domain.Objects
             }
         }
 
+        public double? AverageMoonTemperature
+        {
+            get
+            {
+                return Moons?
+                    .Select(m => m.AverageTemperature)
+                    .Average();
+            }
+        }
+
         public Planet(PlanetDto planetDto)
         {
             Id = planetDto.Id;

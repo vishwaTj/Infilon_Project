@@ -25,26 +25,76 @@ namespace Test_Taste_Console_Application
 
         private static void RunServiceOperations(IServiceCollection serviceCollection)
         {
-            var serviceProvider = serviceCollection.BuildServiceProvider();
+            using var serviceProvider = serviceCollection.BuildServiceProvider();
 
-            //The service provider gets the services.
-            var screenOutputService = serviceProvider.GetService<IOutputService>();
+            var originalConsole = Console.Out;
 
             try
             {
-                screenOutputService.OutputAllPlanetsAndTheirAverageMoonGravityToConsole();
-                screenOutputService.OutputAllMoonsAndTheirMassToConsole();
-                screenOutputService.OutputAllPlanetsAndTheirMoonsToConsole();
+                var projectDirectory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+
+
+                var outputDirectory = Path.Combine(
+                    projectDirectory,
+                    "Domain",
+                    "FileOutPut");
+
+                Directory.CreateDirectory(outputDirectory);
+
+                var filePath = Path.Combine(
+                    outputDirectory,
+                    "SolarSystemReport.txt");
+
+                Console.WriteLine($"Writing report to: {filePath}");
+
+                using var fileWriter = new StreamWriter(filePath);
+
+
+                // Write the same output to both console and file.
+                Console.SetOut(
+                    new DualOutputWriter(originalConsole, fileWriter));
+
+                try
+                {
+
+
+                    var screenOutputService =
+                        serviceProvider.GetRequiredService<IOutputService>();
+
+                    screenOutputService
+                        .OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole();
+
+                    screenOutputService
+                        .OutputAllPlanetsAndTheirAverageMoonGravityToConsole();
+
+                    screenOutputService
+                        .OutputAllMoonsAndTheirMassToConsole();
+
+                    screenOutputService
+                        .OutputAllPlanetsAndTheirMoonsToConsole();
+
+                    Console.Out.Flush();
+                }
+                finally
+                {
+                    // Restore console output before disposing the file.
+                    Console.SetOut(originalConsole);
+                }
+
+                Console.WriteLine($"Report generated successfully: {filePath}");
             }
             catch (Exception exception)
             {
-                //The users and developers can see the thrown exceptions.
-                Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}");
-                Console.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
-                System.Diagnostics.Debug.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
-            }
+                Logger.Instance.Error(
+                    $"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}");
 
-            serviceProvider.Dispose();
+                Console.WriteLine(
+                    $"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
+
+                System.Diagnostics.Debug.WriteLine(exception);
+
+                Environment.ExitCode = 1;
+            }
         }
 
         private static void ConfigureServices(IServiceCollection serviceCollection)
